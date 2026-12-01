@@ -144,6 +144,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 #btnRoll{flex:1;min-height:64px;font-size:20px;border-radius:20px}
 .sb{width:58px;min-height:64px;border:none;border-radius:16px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;gap:2px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .sb span{font-size:10px;font-weight:800;color:var(--muted)}
+#ctrl .sb{flex:none;padding:0 2px}
+#ctrl .sb span{white-space:nowrap;letter-spacing:-.06em}
+#btnRoll{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px;font-size:clamp(14px,4.6vw,20px)}
+@media(max-width:359px){#btnRoll{white-space:normal;font-size:16px;line-height:1.25}}
 .sb:disabled{opacity:.5}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:rgba(20,40,55,.94);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:14px;max-width:min(92vw,420px);text-align:center;opacity:0;pointer-events:none;transition:all .25s;z-index:80;line-height:1.5}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -480,10 +484,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
       <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
     <div id="ctrl">
-      <button class="btn primary" id="btnRoll">🎲 サイコロを振る</button>
       <button class="sb" id="btnItem">🎒<span>アイテム</span></button>
       <button class="sb" id="btnMap">🗺️<span id="mapLbl">ズーム</span></button>
       <button class="sb" id="btnInfo">🐶<span>プレイヤー</span></button>
+      <button class="btn primary" id="btnRoll">🎲 サイコロを振る</button>
     </div>
   </section>
 
