@@ -3811,7 +3811,24 @@ function openNetMenu(){
 }
 
 /* ----- ロビー画面 ----- */
-const netForm={name:'',breed:0,code:'',busy:false};
+const netForm={name:'',breed:0,code:'',busy:false,invite:false};
+/* 招待リンク：…/#room=123456 （#より後ろはサーバーに送られず、オフライン用の保存にも影響しない） */
+const netInviteUrl=code=>location.origin+location.pathname+'#room='+code;
+async function netShareInvite(code){
+  const url=netInviteUrl(code),text=`🐶 パグ旅すごろくで対戦しよう！ 部屋番号は ${code} だバウ`;
+  if(navigator.share){try{await navigator.share({title:'パグ旅すごろく',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(`${text}\n${url}`);toast('🔗 招待リンクをコピーしたバウ！ 友だちに送ってね')}
+  catch(e){prompt('このリンクをコピーして、友だちに送ってね',url)}
+}
+function netOpenInvite(){
+  const m=/^#room=([0-9]{6})$/.exec(location.hash);if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search);      // 開き直したときに何度も出ないように消す
+  const R=window.PugNet&&PugNet.room();
+  if(R){if(R.code!==m[1])toast('💌 招待が届いたバウ！ いまの部屋を出てから、もう一度リンクを開いてね');return}
+  netForm.code=m[1];netForm.invite=true;
+  if(state&&!state.over){toast(`💌 部屋 ${m[1]} への招待が届いたバウ！ メニューからタイトルへもどって「オンライン対戦」を開いてね`);return}
+  $('#tOnline').click();
+}
 function netLast(){try{const v=store.get(KEY_NET);if(v&&/^[0-9]{6}$/.test(v.code)&&Date.now()-(v.t||0)<6*3600*1000)return v}catch(e){}return null}
 function netCfgText(c){c=c||{};return `🏝️ 離島 ${c.isle?'ON':'OFF'}${c.isle&&c.space?'・🚀 宇宙 ON':''}${c.isle&&c.space&&c.anbe?'・🌺 い〜あんべ ON':''}・😇 天使 ${c.angel===false?'OFF':'ON'}・${Math.max(1,Math.min(3,+c.laps||1))}周・CPU「${{easy:'やさしい',normal:'ふつう',hard:'むずかしい'}[c.cpu]||'ふつう'}」`}
 function renderOnline(){
@@ -3821,13 +3838,15 @@ function renderOnline(){
   if(!R){
     const last=netLast();
     body.innerHTML=`<div class="${netForm.busy?'netBusy':''}">
+    ${netForm.invite?`<div class="card netCard netInv"><h3>💌 部屋 ${netForm.code.slice(0,3)} ${netForm.code.slice(3)} に招待されました！</h3><p style="margin:0 0 10px;font-size:13px">下でなまえとパグをえらんでから、入ってね。</p><button class="btn primary wide" id="netInvJoin" type="button">🚪 この部屋に入る</button></div>`:''}
     <div class="card netCard"><h3>🐶 あなたのパグ</h3><label class="netLbl" for="netName">なまえ（12文字まで）</label><input id="netName" class="netIn" maxlength="12" autocomplete="off" value="${esc(netForm.name)}">
       <div class="netBreeds">${BREED_KEYS.map((k,i)=>`<button type="button" data-nb="${i}" class="${i===netForm.breed?'on':''}" aria-pressed="${i===netForm.breed}">${pugSVG(k,'smile',44)}<small>${BREEDS[k].name}</small></button>`).join('')}</div></div>
-    <div class="card netCard"><h3>🏠 部屋を作る</h3><p class="muted" style="margin:0 0 8px;font-size:13px">あなたがホスト（進行役）になります。表示される6けたの番号を友だちに教えてね。</p><button class="btn primary wide" id="netCreate" type="button">部屋を作る</button></div>
+    <div class="card netCard"><h3>🏠 部屋を作る</h3><p class="muted" style="margin:0 0 8px;font-size:13px">あなたがホスト（進行役）になります。招待リンクか6けたの番号を友だちに送ってね。</p><button class="btn primary wide" id="netCreate" type="button">部屋を作る</button></div>
     <div class="card netCard"><h3>🚪 部屋に入る</h3><input id="netCode" class="netIn netCodeIn" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000000" aria-label="6けたの部屋番号" value="${esc(netForm.code)}"><button class="btn sea wide" id="netJoin" type="button">部屋に入る</button>${last?`<button class="btn wide" id="netRe" type="button" style="margin-top:8px">↩️ 前回の部屋（${last.code}）にもどる</button>`:''}</div>
     <p class="muted netNote">※ インターネットが必要です。ログインは匿名で、部屋の人に見えるのは「なまえ」と「パグの種類」だけです。部屋番号は知っている人だけが入れます。</p></div>`;
+    {const ij=$('#netInvJoin');if(ij)ij.onclick=()=>netGo('join',netForm.code)}
     $('#netName').addEventListener('input',e=>{netForm.name=e.target.value});
-    $('#netCode').addEventListener('input',e=>{netForm.code=e.target.value.replace(/[^0-9]/g,'').slice(0,6);if(e.target.value!==netForm.code)e.target.value=netForm.code});
+    $('#netCode').addEventListener('input',e=>{netForm.code=e.target.value.replace(/[^0-9]/g,'').slice(0,6);if(e.target.value!==netForm.code)e.target.value=netForm.code;if(netForm.invite){netForm.invite=false;const c=body.querySelector('.netInv');if(c)c.remove()}});
     body.querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{SFX.click();netForm.breed=+b.dataset.nb;renderOnline()});
     $('#netCreate').onclick=()=>netGo('create');
     $('#netJoin').onclick=()=>netGo('join',netForm.code);
@@ -3841,11 +3860,12 @@ function renderOnline(){
     const tag=[s===0?'👑 ホスト':'',p.cpu?'🤖 CPU':'',s===me?'あなた':''].filter(Boolean).join('・');
     const ctl=R.host&&s!==me?(p.cpu?`<button class="btn sm ghost" type="button" data-ns="clear" data-s="${s}">はずす</button>`:`<button class="btn sm ghost" type="button" data-ns="kick" data-s="${s}">退出させる</button>`):'';
     return `<div class="netSeat"><span class="netDot${on?' on':''}" title="${on?'接続中':'切断中'}"></span>${pugSVG(BREED_KEYS[+p.breed]||'white','smile',40)}<span class="nm">${esc(p.name)}<small>${tag||(on?'接続中':'通信が切れています')}</small></span>${ctl}</div>`};
-  body.innerHTML=`<div class="card netCard netRoom"><div class="muted" style="font-weight:800">部屋番号</div><div class="netCodeBig">${R.code.slice(0,3)} ${R.code.slice(3)}</div><button class="btn sm" id="netCopy" type="button">📋 番号をコピー</button><p class="muted" style="margin:8px 0 0;font-size:12px">友だちにこの番号を教えてね（4匹まで）</p></div>
+  body.innerHTML=`<div class="card netCard netRoom"><div class="muted" style="font-weight:800">部屋番号</div><div class="netCodeBig">${R.code.slice(0,3)} ${R.code.slice(3)}</div><button class="btn sea wide" id="netShare" type="button">💌 招待リンクを送る</button><button class="btn sm" id="netCopy" type="button" style="margin-top:8px">📋 番号だけコピー</button><p class="muted" style="margin:8px 0 0;font-size:12px">リンクを開くと、番号を入力せずにこの部屋へ入れるよ（4匹まで）</p></div>
   <div class="card netCard"><h3>👥 メンバー</h3>${[0,1,2,3].map(seatRow).join('')}</div>
   <div class="card netCard"><h3>⚙️ ルール</h3>${R.host?`<div class="setRow"><label>離島追加モード</label>${seg('isle',[[false,'OFF'],[true,'ON']],!!S.isle)}</div><div class="setRow"><label>宇宙追加モード</label>${seg('space',[[false,'OFF'],[true,'ON']],!!(S.isle&&S.space))}</div><div class="setRow"><label>い〜あんべコース</label>${seg('anbe',[[false,'OFF'],[true,'ON']],!!(S.isle&&S.space&&S.anbe))}</div><div class="setRow"><label>天使のパグ</label>${seg('angel',[[false,'OFF'],[true,'ON']],S.angel!==false)}</div><div class="setRow"><label>ゲームの長さ</label>${seg('laps',[[1,'1周'],[2,'2周'],[3,'3周']],S.laps||1)}</div><div class="setRow"><label>CPUの強さ</label>${seg('cpuLevel',[['easy','やさしい'],['normal','ふつう'],['hard','むずかしい']],S.cpuLevel)}</div>`:`<p style="margin:0;font-weight:800">${netCfgText(c)}</p><p class="muted" style="margin:4px 0 0;font-size:12px">ルールはホストが決めます</p>`}</div>
   ${R.host?'<button class="btn primary wide" id="netStart" type="button">🎲 このメンバーでスタート！</button>':'<p class="netWait">⏳ ホストがスタートするのを待っています…</p>'}
   <button class="btn ghost wide" id="netLeaveBtn" type="button" style="margin-top:10px">部屋を出る</button>`;
+  $('#netShare').onclick=()=>{SFX.click();netShareInvite(R.code)};
   $('#netCopy').onclick=()=>{try{navigator.clipboard.writeText(R.code).then(()=>toast('📋 部屋番号をコピーしたバウ'),()=>toast('部屋番号：'+R.code))}catch(e){toast('部屋番号：'+R.code)}};
   if(R.host){
     bindSegs(body,()=>{saveSet();PugNet.setCfg({isle:!!S.isle,space:!!(S.isle&&S.space),anbe:!!(S.isle&&S.space&&S.anbe),angel:S.angel!==false,laps:+S.laps||1,cpu:S.cpuLevel}).catch(()=>{});renderOnline()});
@@ -3863,7 +3883,7 @@ async function netGo(kind,code){
   try{
     if(kind==='create')await PugNet.createRoom({name,breed:String(netForm.breed),cfg:{isle:!!S.isle,space:!!(S.isle&&S.space),anbe:!!(S.isle&&S.space&&S.anbe),angel:S.angel!==false,laps:+S.laps||1,cpu:S.cpuLevel}});
     else await PugNet.joinRoom(code,{name,breed:String(netForm.breed)});
-    SFX.good();
+    netForm.invite=false;SFX.good();
   }catch(e){toast('📡 '+PugNet.message(e))}
   netForm.busy=false;renderOnline();
 }
@@ -3896,7 +3916,7 @@ function netWire(){
 $('#tOnline').onclick=()=>{SFX.click();
   if(!netAvail()){showModalHtml(`<div class="sheet"><h3>🌐 オンライン対戦の準備ができていません</h3><p style="line-height:1.7">${netWhyNot()}</p><p class="muted" style="font-size:12px;line-height:1.6">ファイルを置きなおしたら、ページを再読み込みしてね（ホーム画面のアプリは一度とじて開きなおす）。電波が弱いときは、つながってからもう一度ひらいてね。</p><button class="btn primary wide" id="netNgOk" type="button">OK</button></div>`);$('#netNgOk').onclick=()=>{SFX.click();closeModal()};return}
   netWire();renderOnline();show('scrOnline')};
-$('#netBackBtn').onclick=()=>{const R=window.PugNet&&PugNet.room();if(R){if(confirm(R.host?'部屋を閉じてもどりますか？':'部屋を出てもどりますか？'))netLeave();return}show('scrTitle')};
+$('#netBackBtn').onclick=()=>{const R=window.PugNet&&PugNet.room();if(R){if(confirm(R.host?'部屋を閉じてもどりますか？':'部屋を出てもどりますか？'))netLeave();return}netForm.invite=false;show('scrTitle')};
 if(netAvail())netWire();
 
 /* ---------- wiring ---------- */
@@ -3949,6 +3969,7 @@ $('#board').addEventListener('click',e=>{
 
 $('#musicHint').addEventListener('click',e=>{e.stopPropagation();unlockAudio();setTimeout(renderMusicHint,300)});
 buildBoard();buildBranch();buildIsle();buildSpace();buildAnbe();$('#ciPug').innerHTML=pugSVG('gray','proud',40);renderTitleArt();renderTitle();
+window.addEventListener('hashchange',netOpenInvite);netOpenInvite();
 })();
 </script>
 <script>
