@@ -316,7 +316,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 .awardBig{font-size:46px;line-height:1.1}
 .mRank{text-align:left;margin:6px 0 10px}.mRank div{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px dashed var(--line);font-size:15px}
 .musicHint{margin-top:8px;border:none;border-radius:999px;background:rgba(255,255,255,.92);color:#0e6f8f;font:inherit;font-weight:800;font-size:13px;padding:6px 14px;box-shadow:0 3px 0 rgba(0,0,0,.08);animation:hop 2.4s ease-in-out infinite}
-.musicHint[hidden]{display:none}
+.musicHint[hidden]{visibility:hidden}
 #manualOv{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#fff6e0}
 #manualOv[hidden]{display:none!important}
 #manualOv .mBar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#2b2140;color:#fff}
@@ -1209,7 +1209,7 @@ window.addEventListener('pageshow',()=>{if(userGest&&actx&&actx.state!=='running
 function renderMusicHint(){
   const h=document.getElementById('musicHint');if(!h)return;
   const playing=!!(actx&&actx.state==='running'&&BGM.cur);
-  h.hidden=!S.bgm||playing;
+  h.hidden=!S.bgm||playing;h.style.display=S.bgm?'inline-block':'none';   // 再生中も場所は残す（タップ中に下のボタンがずれないように）
 }
 
 /* ---------- data ---------- */
@@ -2296,7 +2296,7 @@ function newPlayer(i,name,breed,isCPU){return {id:i,name,breed,isCPU,color:P_COL
 function saveGame(){if(NET.on)return;if(state&&!state.over){state.rs=RNGS;store.set(KEY_SAVE,state)}}
 function ranks(){
   const arr=[...state.players].sort((a,b)=>(a.finished&&b.finished)?a.finishOrder-b.finishOrder:a.finished?-1:b.finished?1:prog(b)-prog(a));
-  const r={};arr.forEach((p,i)=>{const prev=arr[i-1];r[p.id]=(prev&&!p.finished&&!prev.finished&&prev.pos===p.pos)?r[prev.id]:i+1});return r;
+  const r={};arr.forEach((p,i)=>{const prev=arr[i-1];r[p.id]=(prev&&!p.finished&&!prev.finished&&prog(prev)===prog(p))?r[prev.id]:i+1});return r;
 }
 function locName(pos){
   if(pos>N&&isleOn())return isleName(pos);
@@ -2918,9 +2918,9 @@ function renderYari(){
   <div class="card"><h3>📊 これまでの記録</h3><div class="dRow"><span>遊んだ回数</span><b>${L.games}</b></div><div class="dRow"><span>一番乗り</span><b>${L.wins}</b></div><div class="dRow"><span>総合優勝</span><b>${L.mvp}</b></div><div class="dRow"><span>温泉</span><b>${L.onsen}回</b></div><div class="dRow"><span>セルフ散歩</span><b>${L.walks}回</b></div><div class="dRow"><span>味付けのり</span><b>${L.nori}枚</b></div><div class="dRow"><span>スタンプ</span><b>${L.stamps}個</b></div><div class="dRow"><span>ミッション達成</span><b>${L.missions}回</b></div></div>`;
   const din=$('#dailyNameIn');din.addEventListener('input',()=>store.set(KEY_DNAME,din.value));
   bindSegs($('#yariBody'),()=>{store.set(KEY_DNAME,din.value);renderYari()});
-  $('#yariBody').querySelectorAll('[data-cos]').forEach(b=>b.addEventListener('click',()=>{SFX.click();setup.humans[0].costume=b.dataset.c==='none'?null:b.dataset.c;store.set(KEY_DNAME,din.value);renderYari()}));
-  $('#yariBody').querySelectorAll('[data-title]').forEach(sel=>sel.addEventListener('change',()=>{setup.humans[0].title=sel.value}));
-  $('#dailyGo').onclick=()=>{SFX.click();store.set(KEY_DNAME,din.value);if(!din.value.trim()){din.focus();toast('名前を入れてね（8文字まで）');return}startDaily()};
+  $('#yariBody').querySelectorAll('[data-cos]').forEach(b=>b.addEventListener('click',()=>{SFX.click();setup.humans[0].costume=b.dataset.c==='none'?null:b.dataset.c;saveSetup();store.set(KEY_DNAME,din.value);renderYari()}));
+  $('#yariBody').querySelectorAll('[data-title]').forEach(sel=>sel.addEventListener('change',()=>{setup.humans[0].title=sel.value;saveSetup()}));
+  $('#dailyGo').onclick=()=>{SFX.click();store.set(KEY_DNAME,din.value);if(!din.value.trim()){din.focus();toast('名前を入れてね（8文字まで）');return}if(!okOverwrite())return;startDaily()};
   $('#yariBody').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.buy,M2=meta(),C=COSTUMES[k];if(M2.owned[k]||M2.medals<C.p)return;
     M2.medals-=C.p;M2.owned[k]=1;store.set(KEY_META,M2);SFX.jackpot();toast(`👕 「${C.n}」をGET！`);
@@ -3297,7 +3297,7 @@ async function startTurn(){
   if(!state||state.over)return;
   const p=cur();
   if(p.finished)return endTurn();
-  phase='busy';p.face='normal';p.myTurns=(p.myTurns||0)+1;
+  phase='busy';state.awaiting=false;p.face='normal';p.myTurns=(p.myTurns||0)+1;
   if(TOASTS)TOASTS.q.length=0;
   saveGame();renderPieces();renderHud();setControls();focusPos(pieceXY(p),true);
   await wait(D(300));
@@ -3324,8 +3324,9 @@ async function startTurn(){
   if(p.finished)return endTurn();
   if(p.isCPU){await cpuTurn(p);endTurn()}
   else if(NET.on)netTurn(p);
-  else{phase='await';setControls();renderHud();toast(`${esc(p.name)}のばん！サイコロを振ってね`)}
+  else{state.awaiting=true;saveGame();awaitRoll(p)}
 }
+function awaitRoll(p){phase='await';setControls();renderHud();toast(`${esc(p.name)}のばん！サイコロを振ってね`)}
 function endTurn(){
   if(!state||state.over)return;
   phase='busy';
@@ -3397,6 +3398,13 @@ function seg(key,opts,cur,disabledFn){return `<div class="seg" data-k="${key}">$
 function parseVal(v){return v==='true'?true:v==='false'?false:(/^\d+$/.test(v)?+v:v)}
 function bindSegs(root,onChange){root.querySelectorAll('.seg').forEach(sg=>sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;SFX.click();S[sg.dataset.k]=parseVal(b.dataset.val);if(sg.dataset.k==='space'&&S.space)S.isle=true;if(sg.dataset.k==='space'&&!S.space)S.anbe=false;if(sg.dataset.k==='isle'&&!S.isle){S.space=false;S.anbe=false}if(sg.dataset.k==='anbe'&&S.anbe){S.isle=true;S.space=true}saveSet();onChange&&onChange(sg.dataset.k)}))}
 const setup={humans:[{name:'しろまる',breed:'white'},{name:'くろべえ',breed:'black'},{name:'きなこ',breed:'fawn'},{name:'おまかせ',breed:'random'}]};
+const KEY_SETUP='pugSugoroku.setup.v1';
+{const v=store.get(KEY_SETUP);if(Array.isArray(v))setup.humans.forEach((h,i)=>{const o=v[i];if(!o||typeof o!=='object')return;
+  if(typeof o.name==='string'&&o.name.trim())h.name=o.name.slice(0,8);
+  if(o.breed==='random'||BREED_KEYS.includes(o.breed))h.breed=o.breed;
+  if(COSTUME_KEYS.includes(o.costume)&&meta().owned[o.costume])h.costume=o.costume;
+  if(typeof o.title==='string'&&unlockedTitles().includes(o.title))h.title=o.title})}
+const saveSetup=()=>store.set(KEY_SETUP,setup.humans);
 function renderSetup(){
   if(S.humans+S.cpus>4)S.cpus=4-S.humans;
   let h=`<div class="card"><div class="setRow"><label>プレイヤー人数</label>${seg('humans',[[1,'1人'],[2,'2人'],[3,'3人'],[4,'4人']],S.humans)}</div>
@@ -3416,12 +3424,13 @@ function renderSetup(){
   <button class="btn primary wide" id="goStart" style="min-height:60px;font-size:19px">✈️ 那覇空港から出発バウ！</button>`;
   const body=$('#setupBody');body.innerHTML=h;
   bindSegs(body,()=>renderSetup());
-  body.querySelectorAll('[data-name]').forEach(inp=>inp.addEventListener('input',()=>{setup.humans[+inp.dataset.name].name=inp.value}));
-  body.querySelectorAll('[data-cos]').forEach(b=>b.addEventListener('click',()=>{SFX.click();setup.humans[+b.dataset.cos].costume=b.dataset.c==='none'?null:b.dataset.c;renderSetup()}));
-  body.querySelectorAll('[data-title]').forEach(sel=>sel.addEventListener('change',()=>{setup.humans[+sel.dataset.title].title=sel.value}));
-  body.querySelectorAll('[data-breed]').forEach(b=>b.addEventListener('click',()=>{SFX.click();setup.humans[+b.dataset.breed].breed=b.dataset.b;renderSetup()}));
+  body.querySelectorAll('[data-name]').forEach(inp=>inp.addEventListener('input',()=>{setup.humans[+inp.dataset.name].name=inp.value;saveSetup()}));
+  body.querySelectorAll('[data-cos]').forEach(b=>b.addEventListener('click',()=>{SFX.click();setup.humans[+b.dataset.cos].costume=b.dataset.c==='none'?null:b.dataset.c;saveSetup();renderSetup()}));
+  body.querySelectorAll('[data-title]').forEach(sel=>sel.addEventListener('change',()=>{setup.humans[+sel.dataset.title].title=sel.value;saveSetup()}));
+  body.querySelectorAll('[data-breed]').forEach(b=>b.addEventListener('click',()=>{SFX.click();setup.humans[+b.dataset.breed].breed=b.dataset.b;saveSetup();renderSetup()}));
   $('#toSet').onclick=()=>{renderSettings();show('scrSet')};
   $('#goStart').onclick=()=>{
+    if(!okOverwrite())return;
     const humans=setup.humans.slice(0,S.humans).map((h,i)=>({name:(h.name||'').trim()||`パグ${i+1}`,breed:h.breed,costume:h.costume,title:h.title}));
     startNewGame(humans,S.cpus);
   };
@@ -3518,6 +3527,8 @@ function enterGame(){
   show('scrGame');renderBoard();renderPieces();renderHud();setControls();
   requestAnimationFrame(()=>focusPos(pieceXY(cur()),false));
 }
+/* 続きのデータがあるときは、消える前に確認する */
+function okOverwrite(){const sv=store.get(KEY_SAVE);return !(sv&&sv.v===3)||confirm('「続きから」で遊べる旅が残っています。新しく始めると、その旅のデータは消えます。始めますか？')}
 function startNewGame(humans,cpus,opt={}){
   RNGS=opt.seed!=null?opt.seed|0:(Math.random()*4294967296)|0;
   const players=humans.map((h,i)=>newPlayer(i,h.name,h.breed==='random'?pick(BREED_KEYS):h.breed,false));
@@ -3540,7 +3551,9 @@ function continueGame(){
   if(!s||s.v!==3||s.N!==N||!Array.isArray(s.players)){toast('続きのデータが見つかりませんでした');renderTitle();return}
   state=s;state.over=false;RNGS=s.rs!=null?s.rs:(Math.random()*4294967296)|0;phase='busy';enterGame();
   toast(`ターン${state.round}から再開バウ！`);
-  setTimeout(startTurn,400);
+  /* サイコロ待ちで中断した旅は、ターン開始の処理（救済・天気など）をやり直さずに再開 */
+  if(state.awaiting&&!cur().isCPU&&!cur().finished)awaitRoll(cur());
+  else setTimeout(startTurn,400);
 }
 
 /* ---------- item / info / menu ---------- */
@@ -3623,7 +3636,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#manualOv').hid
 
 
 /* ---------- 🌐 オンライン対戦（全員が同じゲームを動かし、選択だけを記録で共有） ---------- */
-const GAMEVER='v17';
+const GAMEVER='v18';
 const KEY_NET='pugtabi-net-room';
 function netAvail(){try{return !!(window.PugNet&&window.PugNet.available())}catch(e){return false}}
 /* オンライン用のファイルを読み込む版（GitHub版）かどうか。ファイル1つだけの版はオフライン専用 */
