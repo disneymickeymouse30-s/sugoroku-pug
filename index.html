@@ -2226,6 +2226,8 @@ function labelW(t,fs){let w=0;for(const ch of t)w+=/[ -~]/.test(ch)?fs*.62:fs;re
 function renderBoard(){
   VB.h=anbeOn()?ANBE_VBH:spaceOn()?SPACE_VBH:isleOn()?ISLE_VBH:1080;
   const svg=$('#board');svg.setAttribute('viewBox',`0 0 ${VB.w} ${VB.h}`);
+  $('#boardWrap').style.background=anbeOn()?'#88d07c':spaceOn()?'#2a1150':'#138fc2'; // ボタンの後ろをマップ下端と同じ色に
+  svg.style.overflow=spaceOn()&&!anbeOn()?'visible':''; // ワンダー星の下側が切れないように
   const pts=BOARD.map(s=>`${s.x.toFixed(1)},${s.y.toFixed(1)}`).join(' ');
   let h=`<defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc6e4"/><stop offset="1" stop-color="#138fc2"/></linearGradient>
   <pattern id="waves" width="64" height="34" patternUnits="userSpaceOnUse"><path d="M0 17 q8 -6 16 0 t16 0 t16 0 t16 0" stroke="#fff" stroke-opacity=".2" stroke-width="2" fill="none"/></pattern>
