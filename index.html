@@ -36,13 +36,15 @@
 :root[data-theme="dark"]{ --bg:#0b1a24; --surface:#13293a; --surface2:#1a3446; --text:#eaf4f9; --muted:#9db5c3; --line:#28485b; --shadow:0 8px 22px rgba(0,0,0,.5); }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0}
+/* ホーム画面アプリ：iPhoneで100%が画面より短くなり下に余白が出るのを防ぐ */
+@media (display-mode:standalone),(display-mode:fullscreen){html{height:100vh}}
 *,*::before,*::after{box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden;-webkit-text-size-adjust:100%}
 button{font-family:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .ico{width:1.15em;height:1.15em;vertical-align:-.22em}
-#app{position:relative;height:100%;max-width:640px;margin:0 auto;overflow:hidden}
-.screen{position:absolute;inset:0;display:none;flex-direction:column}
+#app{position:relative;height:calc(100% + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto;overflow:hidden}
+.screen{position:absolute;inset:0 0 env(safe-area-inset-bottom,0px);display:none;flex-direction:column}
 .screen.active{display:flex}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .btn{border:none;border-radius:16px;min-height:50px;padding:10px 16px;font-size:16px;font-weight:800;background:var(--surface2);color:var(--text);box-shadow:0 3px 0 rgba(0,0,0,.12);transition:transform .08s}
@@ -109,7 +111,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 .rankTable td:last-child{text-align:right;font-weight:800}
 
 /* ===== Game ===== */
-#scrGame{background:var(--bg)}
+/* 盤面を画面の下端まで広げ、ボタンはその上に浮かせる */
+#scrGame{background:var(--bg);bottom:0;--ctrlH:calc(84px + env(safe-area-inset-bottom,0px))}
 #hud{background:var(--surface);box-shadow:var(--shadow);z-index:3;padding:8px 10px 6px}
 .hudTop{display:flex;gap:10px;align-items:flex-start}
 .curPug{flex:0 0 58px;height:58px;border-radius:50%;background:var(--surface2);border:3px solid var(--pc);display:grid;place-items:center;overflow:hidden}
@@ -130,7 +133,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 .chip.on{border-color:var(--pc);background:var(--surface)}
 .chip svg{border-radius:50%}
 .chip span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#boardWrap{flex:1;overflow:auto;position:relative;background:#22acd0;-webkit-overflow-scrolling:touch}
+#boardWrap{flex:1;min-height:0;padding-bottom:var(--ctrlH);overflow:auto;position:relative;background:#22acd0;-webkit-overflow-scrolling:touch}
 #board{display:block;width:100%;height:auto}
 #board.zoom{width:175%}
 #board .sq{cursor:pointer}
@@ -140,7 +143,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 #walkTag.show{opacity:1}
 .walkHolder{position:sticky;top:0;height:0;z-index:2;display:flex;justify-content:center}
 .walkHolder #walkTag{position:relative;left:auto;transform:none;margin:10px 0 0}
-#ctrl{display:flex;gap:8px;padding:10px;background:var(--surface);box-shadow:0 -6px 18px rgba(10,70,95,.12);z-index:3}
+#ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:3}
 #btnRoll{flex:1;min-height:64px;font-size:20px;border-radius:20px}
 .sb{width:58px;min-height:64px;border:none;border-radius:16px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;gap:2px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .sb span{font-size:10px;font-weight:800;color:var(--muted)}
@@ -149,6 +152,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 #btnRoll{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px;font-size:clamp(14px,4.6vw,20px)}
 @media(max-width:359px){#btnRoll{white-space:normal;font-size:16px;line-height:1.25}}
 .sb:disabled{opacity:.5}
+#ctrl button:disabled{opacity:1;filter:grayscale(.55) brightness(.88)}
 #toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:rgba(20,40,55,.94);color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:14px;max-width:min(92vw,420px);text-align:center;opacity:0;pointer-events:none;transition:all .25s;z-index:80;line-height:1.5}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -2283,8 +2287,9 @@ function focusPos(pos,smooth=true,lazy=false){return focusXY(typeof pos==='objec
 function focusXY(c,smooth=true,lazy=false){
   const wrap=$('#boardWrap');if(!wrap||!$('#scrGame').classList.contains('active'))return;
   const sc=boardScale(),x=c.x*sc,y=c.y*sc;
-  if(lazy){const top=wrap.scrollTop,hh=wrap.clientHeight,left=wrap.scrollLeft,ww=wrap.clientWidth;if(y>top+hh*.22&&y<top+hh*.78&&x>left+ww*.15&&x<left+ww*.85)return}
-  wrap.scrollTo({left:Math.max(0,x-wrap.clientWidth/2),top:Math.max(0,y-wrap.clientHeight/2),behavior:smooth?'smooth':'auto'});
+  const vh=wrap.clientHeight-$('#ctrl').offsetHeight; // ボタンに隠れない高さ
+  if(lazy){const top=wrap.scrollTop,hh=vh,left=wrap.scrollLeft,ww=wrap.clientWidth;if(y>top+hh*.22&&y<top+hh*.78&&x>left+ww*.15&&x<left+ww*.85)return}
+  wrap.scrollTo({left:Math.max(0,x-wrap.clientWidth/2),top:Math.max(0,y-vh/2),behavior:smooth?'smooth':'auto'});
 }
 function showWalk(t){const w=$('#walkTag');w.textContent=t;w.classList.add('show')}
 function hideWalk(){$('#walkTag').classList.remove('show')}
