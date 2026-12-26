@@ -112,7 +112,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 
 /* ===== Game ===== */
 /* 盤面を画面の下端まで広げ、ボタンはその上に浮かせる */
-#scrGame{background:var(--bg);bottom:0;--ctrlH:calc(84px + env(safe-area-inset-bottom,0px))}
+#scrGame{background:var(--bg);bottom:0;--ctrlB:max(10px,env(safe-area-inset-bottom,0px));--ctrlH:calc(74px + var(--ctrlB))}
 #hud{background:var(--surface);box-shadow:var(--shadow);z-index:3;padding:8px 10px 6px}
 .hudTop{display:flex;gap:10px;align-items:flex-start}
 .curPug{flex:0 0 58px;height:58px;border-radius:50%;background:var(--surface2);border:3px solid var(--pc);display:grid;place-items:center;overflow:hidden}
@@ -143,7 +143,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-
 #walkTag.show{opacity:1}
 .walkHolder{position:sticky;top:0;height:0;z-index:2;display:flex;justify-content:center}
 .walkHolder #walkTag{position:relative;left:auto;transform:none;margin:10px 0 0}
-#ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:3}
+#ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 10px var(--ctrlB);z-index:3}
 #btnRoll{flex:1;min-height:64px;font-size:20px;border-radius:20px}
 .sb{width:58px;min-height:64px;border:none;border-radius:16px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;gap:2px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .sb span{font-size:10px;font-weight:800;color:var(--muted)}
