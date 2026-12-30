@@ -836,7 +836,7 @@ ol.order li:nth-child(6) b{background:var(--pink)}
     <div class="item"><span class="ic">🧶</span><span><b>味付けのり</b><span class="t">3枚で出目+1、5枚で次のターン2回振り、10枚で「のり神パグ」！</span></span></div>
     <div class="item"><span class="ic">🍗</span><span><b>唐揚げ（宇宙追加モード）</b><span class="t">パグの滝でイリオモテパグに勝つと、10,000バウで買えるよ。ワンダー星の王子ワンダにわたすと、じゃんけんなしでゴール！</span></span></div>
     <div class="item"><span class="ic">🧑‍🚀</span><span><b>宇宙服（宇宙追加モード）</b><span class="t">唐揚げと同じお店で10,000バウ（両方なら20,000バウ）。宇宙に入ったら、ゴールまでサイコロの出目が2倍！</span></span></div>
-    <div class="item"><span class="ic">🍦</span><span><b>ロングソフトクリーム（い〜あんべコース）</b><span class="t">ワンダに勝ったあと、ワンダー星のおみやげ屋で23,000バウ。国際通りの1コマ前「わしたショップPUG」でも30,000バウで買えるよ。サイコロの代わりにいつでも使えて、参加者の中から好きなパグを指名してあげると、あみだくじ勝負！ 勝てばそのパグはスゴロク勝負を忘れて、沖縄本島のパグビレッジへ戻っちゃう</span></span></div>
+    <div class="item"><span class="ic">🍦</span><span><b>ロングソフトクリーム（い〜あんべコース）</b><span class="t">ワンダに勝ったあと、ワンダー星のおみやげ屋で23,000バウ（ワンダにじゃんけんで1番はじめに勝ったパグだけは半額の11,500バウ）。国際通りの1コマ前「わしたショップPUG」でも30,000バウで買えるよ。サイコロの代わりにいつでも使えて、参加者の中から好きなパグを指名してあげると、あみだくじ勝負！ 勝てばそのパグはスゴロク勝負を忘れて、沖縄本島のパグビレッジへ戻っちゃう</span></span></div>
     <div class="item"><span class="ic">👵</span><span><b>おばあのカツラ（い〜あんべコース）</b><span class="t">イリオモテパグのお店で5,000バウ。関門の「せんぱい」にあげると、あみだくじなしで通してくれるよ</span></span></div>
     <div class="item"><span class="ic">🛝</span><span><b>滑り台（い〜あんべコース）</b><span class="t">お店で5,000バウ。関門の「🌰酢」にあげると、あみだくじなしで通してくれるよ</span></span></div>
     <div class="item"><span class="ic">🥤</span><span><b>ミルクティー（ロング缶）（い〜あんべコース）</b><span class="t">お店で5,000バウ。関門の「お髭マン」にあげると、あみだくじなしで通してくれるよ</span></span></div>
@@ -900,6 +900,7 @@ ol.order li:nth-child(6) b{background:var(--pink)}
     <li><b>5</b>地球に帰ったら、国際通りで「プロアルバイターかずお」とじゃんけん3本勝負。先に3回勝ったらゴール！</li>
   </ol>
   <p class="tip" style="margin-top:14px">🛒 ワンダに勝つと「ワンダー星のおみやげ屋」で買い物ができるよ。<br>・🍡 ちゅ〜る：味付けのり23枚と交換<br>・🍦 ロングソフトクリーム：23,000バウ</p>
+  <p class="tip" style="margin-top:12px">🥇 ワンダに<b>じゃんけんで1番はじめに勝ったパグ</b>だけの特別価格！<br>・🍡 ちゅ〜る：味付けのり8枚か9枚と交換（どちらになるかは、そのときのワンダの気分しだい。50%ずつ）<br>・🍦 ロングソフトクリーム：半額の11,500バウ<br>唐揚げをわたして通ったときは、じゃんけんで勝ったことにならないよ。</p>
   <p class="tip" style="margin-top:12px">🛒 国際通りの1コマ前には「わしたショップPUG」！ 止まっても、通りかかっても立ち寄れるよ。ワンダー星から運んでくるので少しお高め。<br>・🍡 ちゅ〜る：味付けのり30枚と交換<br>・🍦 ロングソフトクリーム：30,000バウ</p>
   <p class="tip" style="margin-top:12px">🍦 ロングソフトクリームは、自分のターンならいつでも使えるよ。参加者の中から好きなパグを指名してあげると、おいしそうに食べたあと、あみだくじで勝負！ 指名されたパグが負けると、スゴロク勝負のことをすっかり忘れて、沖縄本島のパグビレッジのお店へ。店長さんに「ロングソフトクリームおいしかったよ！」とお礼を言いに行っちゃうよ。そこから離島・宇宙・関門をもう一度やり直し！</p>
   <div class="grid2" style="margin-top:14px">
@@ -1288,7 +1289,7 @@ const ITEMS={
  rail:{name:'パグレール',icon:'🚝',desc:'パグ専用のモノレール。次の観光スポットまで乗りかえなしで直行（サイコロの代わり）',use:true},
  chu:{name:'ちゅ〜る',icon:CHURU,desc:'大逆転のレアアイテム！1位のパグに食べさせて、あみだくじで勝負。勝ったら1位と場所を入れかわれる（サイコロの代わり）',use:true,rare:true},
  suit:{name:'宇宙服',icon:'🧑‍🚀',desc:'イリオモテパグの宇宙服。ロケットで宇宙コースに入ったあとは、ゴールするまでサイコロの出目が2倍になる（宇宙追加モード）',use:false,rare:true},
- cream:{name:'ロングソフトクリーム',icon:'🍦',desc:'ワンダー星のおみやげ屋で23,000バウ／わしたショップPUGで30,000バウ。参加者の中から好きなパグを指名してあげて、あみだくじで勝つと、そのパグは沖縄本島のパグビレッジへ戻っちゃう（いつでも使える・サイコロの代わり）',use:true,rare:true},
+ cream:{name:'ロングソフトクリーム',icon:'🍦',desc:'ワンダー星のおみやげ屋で23,000バウ（ワンダにじゃんけんで1番はじめに勝つと半額の11,500バウ）／わしたショップPUGで30,000バウ。参加者の中から好きなパグを指名してあげて、あみだくじで勝つと、そのパグは沖縄本島のパグビレッジへ戻っちゃう（いつでも使える・サイコロの代わり）',use:true,rare:true},
  pizza:{name:'LLL寸のピザ',icon:'🍕',desc:'イリオモテパグのお店で5,000バウ（い〜あんべコース）。国際通りの「プロアルバイターかずお」にあげると、じゃんけんなしでゴールさせてくれる',use:false,rare:true},
  milktea:{name:'ミルクティー（ロング缶）',icon:'🥤',desc:'イリオモテパグのお店で5,000バウ（い〜あんべコース）。「お髭マン」にあげると、あみだくじなしで関門を通してくれる',use:false,rare:true},
  slide:{name:'滑り台',icon:'🛝',desc:'イリオモテパグのお店で5,000バウ（い〜あんべコース）。「🌰酢」にあげると、あみだくじなしで関門を通してくれる',use:false,rare:true},
@@ -1765,11 +1766,13 @@ const npcBox=(key,f,size=92)=>`<div class="iriBox">${ANBE_NPC[key].svg(size,f)}<
 /* ---------- 🛒 ちゅ〜る・ロングソフトクリームのお店（ワンダー星のおみやげ屋／わしたショップPUG） ---------- */
 async function creamShop(p,o){
   const K0=o.kicker,NC=o.nori,BC=o.bau;
+  /* nori0・bau0（ふだんの値段）があるときは、割引中として取り消し線つきで見せる */
+  const off=(v,u)=>v?`<s>${v.toLocaleString()}${u}</s> → `:'';
   let bought=0;
   for(let loop=0;loop<4;loop++){
     const canC=(p.items.nori||0)>=NC,canS=p.bau>=BC;
-    const box=`<div class="shopRow"><div class="${canC?'':'ng'}"><b>${CHURU} ちゅ〜る</b><small>味付けのり${NC}枚と交換<br>1位のパグにあげて、あみだくじで勝てば入れかわり</small></div><div class="${canS?'':'ng'}"><b>🍦 ロングソフトクリーム</b><small>${BC.toLocaleString()}バウ<br>好きなパグにあげて、あみだくじで勝てばそのパグはパグビレッジへ</small></div></div>`;
-    const btns=[{label:`${CHURU} ちゅ〜ると交換`,sub:`のり${NC}枚（いま${p.items.nori||0}枚）`,value:'chu',cls:'',disabled:!canC},{label:'🍦 ロングソフトクリームを買う',sub:`${BC.toLocaleString()}バウ（いま${p.bau.toLocaleString()}バウ）`,value:'cream',cls:'',disabled:!canS},{label:bought?'買い物おわり':'買わない',value:'none',cls:'ghost'}];
+    const box=`<div class="shopRow"><div class="${canC?'':'ng'}"><b>${CHURU} ちゅ〜る</b><small>味付けのり${off(o.nori0,'枚')}${NC}枚と交換<br>1位のパグにあげて、あみだくじで勝てば入れかわり</small></div><div class="${canS?'':'ng'}"><b>🍦 ロングソフトクリーム</b><small>${off(o.bau0,'バウ')}${BC.toLocaleString()}バウ<br>好きなパグにあげて、あみだくじで勝てばそのパグはパグビレッジへ</small></div></div>`;
+    const btns=[{label:`${CHURU} ちゅ〜ると交換`,sub:`のり${NC}枚（いま${p.items.nori||0}枚）`,value:'chu',cls:'',disabled:!canC},{label:'🍦 ロングソフトクリームを買う',sub:`${o.bau0?'半額！ ':''}${BC.toLocaleString()}バウ（いま${p.bau.toLocaleString()}バウ）`,value:'cream',cls:'',disabled:!canS},{label:bought?'買い物おわり':'買わない',value:'none',cls:'ghost'}];
     let cp='none';
     if(p.isCPU){const lv=RULE('cpuLevel');if(canS&&(lv!=='easy'||rand()<.5))cp='cream';else if(canC&&(lv!=='easy'||rand()<.5))cp='chu'}
     const v=await say(p,{kicker:K0,emoji:'🛒',title:bought?'ほかにも買うバウ？':o.title,text:`${o.text} いま${p.bau.toLocaleString()}バウ・のり${p.items.nori||0}枚`,html:`${o.npc}${box}`,face:'smile',tone:'neutral',buttons:btns,cpuPick:cp,list:true});
@@ -1780,8 +1783,18 @@ async function creamShop(p,o){
     else break;
   }
 }
-async function wandaShop(p){
-  await creamShop(p,{kicker:'🛒 ワンダー星のおみやげ屋',nori:23,bau:23000,title:'ワンダ「おみやげを買っていくケン？」',text:'「勝ったキミにだけ、特別なおみやげを売ってあげるケン！」',npc:`<div class="iriBox">${wandaSVG(64,'joy')}</div>`});
+/* ふだんは のり23枚／23,000バウ。ワンダにじゃんけんで1番はじめに勝ったパグ（first）だけは、
+   ロングソフトクリームが半額の11,500バウ、ちゅ〜るがのり8枚か9枚（ワンダの気分で50%ずつ） */
+const WANDA_NORI=23,WANDA_BAU=23000;
+async function wandaShop(p,first){
+  const o={kicker:'🛒 ワンダー星のおみやげ屋',nori:WANDA_NORI,bau:WANDA_BAU,title:'ワンダ「おみやげを買っていくケン？」',text:'「勝ったキミにだけ、特別なおみやげを売ってあげるケン！」',npc:`<div class="iriBox">${wandaSVG(64,'joy')}</div>`};
+  if(first){
+    const n=pick([8,9]);
+    Object.assign(o,{nori:n,nori0:WANDA_NORI,bau:WANDA_BAU/2,bau0:WANDA_BAU,text:'「1番はじめに勝ったキミだけの、特別価格だケン！」'});
+    commentate(`${p.name}がワンダに1番のりで勝利！ おみやげが特別価格に！`,5);
+    await say(p,{kicker:'🥇 1番のり特典',emoji:'🥇',title:'ワンダに1番はじめに勝ったバウ！',text:`「ワンダに最初に勝ったキミは特別だケン！ ロングソフトクリームは半額の${o.bau.toLocaleString()}バウ！ ちゅ〜るは……${n===8?'いまは気分がいいから、のり8枚でいいケン！':'う〜ん、いまの気分だと、のり9枚だケン！'}」`,html:`<div class="iriBox">${wandaSVG(90,'joy')}<b>ワンダー星の王子・ワンダ</b></div>`,face:'joy',tone:'jackpot'});
+  }
+  await creamShop(p,o);
 }
 /* わしたショップPUG：国際通りの1コマ前。ワンダー星より高い（ちゅ〜る：のり30枚／ロングソフトクリーム：30,000バウ） */
 async function washitaShop(p){
@@ -1829,11 +1842,13 @@ async function useCream(p){
   await say(ld,{kicker:'🎡 沖縄本島・PUGビレッジ',emoji:'🍦',title:'「ロングソフトクリームおいしかったよ！」',text:`${esc(ld.name)}はスゴロク勝負のことをすっかり忘れて、パグビレッジのロングソフトクリームのお店へ。店長さんに「ロングソフトクリームおいしかったよ！」とお礼を伝えに来たバウ。……ここからもう一度、旅のやり直しバウ！`,html:`<div class="iriBox" style="font-size:64px;line-height:1">🍦</div>`,face:'joy',tone:'neutral'});
   await say(p,{kicker:'🍦 大逆転',emoji:'🏆',title:'作戦大成功バウ～！！',text:`${esc(ld.name)}は沖縄本島のパグビレッジへ。いまがチャンスバウ！`,face:'joy',tone:'jackpot'});
 }
-async function wandaClear(p){
+async function wandaClear(p,byJanken){
   if(!anbeOn()){await reachGoal(p);return}
+  /* 1番のりは1ゲームに1匹だけ。唐揚げで通ったときは「じゃんけんで勝った」に数えない */
+  const first=!!byJanken&&state.wandaFirst==null;if(first)state.wandaFirst=p.id;
   p.wandaWon=true;SFX.jackpot();
   commentate(`${p.name}がワンダ王子に勝利！ でも旅はまだ続く…次は地球の国際通りだ！`,7);
-  await wandaShop(p);if(!state||state.over)return;
+  await wandaShop(p,first);if(!state||state.over)return;
   await say(p,{kicker:'👑 ワンダ王子',emoji:'🌏',title:'「国際通りでプロアルバイターかずおが待ってるケン！」',text:'「キミの強さは本物だケン！ 地球に帰って、かずおと勝負してくるケン！」 ここからは「い〜あんべ」コース。せんぱい・🌰酢・お髭マンの3つの関門をこえて、沖縄本島の国際通りをめざすバウ！（次のターンから出発）',html:`<div class="iriBox">${wandaSVG(90,'joy')}<b>ワンダー星の王子・ワンダ</b></div>`,face:'joy',tone:'jackpot'});
 }
 async function gateBattle(p,key){
@@ -2056,7 +2071,7 @@ async function wandaBattle(p){
   if(me>=3){
     SFX.jackpot();photo(p,'wanda');commentate(`${p.name}がワンダ王子に3勝！ ワンダー星でゴール！`,9);
     await say(p,{kicker:'👑 ワンダ王子と3本勝負',emoji:'🎉',title:`${me}対${op}で勝ったバウ！！`,text:'「ま、まいったケン…！ キミはワンダー星の英雄だケン！ ……でもワンダは犬じゃないケン！」',html:`<div class="iriBox">${wandaSVG(96,'trouble')}<b>ワンダー星の王子・ワンダ</b></div>${score()}`,face:'joy',tone:'jackpot'});
-    await wandaClear(p);return;
+    await wandaClear(p,true);return;
   }
   if(op>=3){
     await say(p,{kicker:'👑 ワンダ王子と3本勝負',emoji:'💫',title:`${me}対${op}でワンダの勝ち…`,text:'「まだまだだケン！ また挑戦しに来るケン！」 次のターンにもう一度勝負するバウ。',html:`<div class="iriBox">${wandaSVG(96,'joy')}<b>ワンダー星の王子・ワンダ</b></div>${score()}`,face:'trouble',tone:'bad'});return;
@@ -3643,7 +3658,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#manualOv').hid
 
 
 /* ---------- 🌐 オンライン対戦（全員が同じゲームを動かし、選択だけを記録で共有） ---------- */
-const GAMEVER='v18';
+const GAMEVER='v19';
 const KEY_NET='pugtabi-net-room';
 function netAvail(){try{return !!(window.PugNet&&window.PugNet.available())}catch(e){return false}}
 /* オンライン用のファイルを読み込む版（GitHub版）かどうか。ファイル1つだけの版はオフライン専用 */
